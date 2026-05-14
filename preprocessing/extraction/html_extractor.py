@@ -30,7 +30,6 @@ class TrafilaturaExtractor(BaseExtractor):
             raise ValueError(f"Trafilatura returned no content for document {raw_doc.id} — page may be boilerplate-only")
 
         meta = trafilatura.extract_metadata(html)
-
         title = meta.title if meta else None
         author = (meta.author[0] if isinstance(meta.author, list) else meta.author) if meta else None
         language = meta.language if meta else None
