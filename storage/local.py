@@ -64,13 +64,3 @@ class LocalStorage:
             encoding="utf-8",
         )
         return path
-
-    # ------------------------------------------------------------------
-    # Embeddings
-    # ------------------------------------------------------------------
-
-    def save_embeddings(self, processed_doc_id: str, embeddings: dict[str, list[float]]) -> Path:
-        """Save chunk embeddings as {chunk_id: vector} JSON."""
-        path = self._embeddings_dir / f"{processed_doc_id}.json"
-        path.write_text(json.dumps(embeddings), encoding="utf-8")
-        return path

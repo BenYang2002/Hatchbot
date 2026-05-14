@@ -4,7 +4,8 @@ from preprocessing.fetcher import fetch
 from preprocessing.models import ProcessedDocument
 from preprocessing.router import get_extractor
 from storage.local import LocalStorage
-from preprocessing.chunking import Chunker
+from indexing.chunking import Chunker
+from indexing import EmbeddingCollection
 _default_storage = LocalStorage()
 
 
@@ -18,8 +19,17 @@ def ingest(url: str, storage: LocalStorage | None = None) -> ProcessedDocument:
     processed_doc = extractor.extract(raw_doc)
     store.save_processed(processed_doc)
 
-    chunker = Chunker()
+    model_collection = EmbeddingCollection()
+    chunker = Chunker(model_collection.get_embedder()[0])
     chunks = chunker.chunk(processed_doc)
+
+    chunks_text = [];
+    for chunk in chunks:
+        chunks_text.append(chunk.text)
+    for model in model_collection.get_embedder():
+        embed_data = model.embed_documents(chunks_text)
+        model_name = model.name
+        for i,vec in enumerate(embed_data):
+            chunker.add_vector(chunks[i], vec, model_name)
     store.save_chunks(chunks)
-    
     return processed_doc

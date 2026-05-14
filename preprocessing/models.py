@@ -51,11 +51,13 @@ class ChunkDocument(BaseModel):
     raw_document_id: str
 
     text: str
+    embeddings: dict[str, list[float]] | None = None
     chunk_index: int
 
     chunking_strategy: str
     chunk_size: int | None = None
     chunk_overlap: int | None = None
+    embedding_model: str | None = None  # identifies which vector collection this chunk belongs to
 
     source_name: str
     source_url: str | None = None
