@@ -6,10 +6,12 @@ from preprocessing.router import get_extractor
 from storage.local import LocalStorage
 from indexing.chunking import Chunker
 from indexing import EmbeddingCollection
+from indexing.vector_store import PineconeVectorStore
 _default_storage = LocalStorage()
 
+from pinecone import Pinecone, ServerlessSpec
 
-def ingest(url: str, storage: LocalStorage | None = None) -> ProcessedDocument:
+def ingest(url: str, pinecone_store: PineconeVectorStore, storage: LocalStorage | None = None) -> ProcessedDocument:
     store = storage or _default_storage
 
     raw_doc = fetch(url)
@@ -32,4 +34,8 @@ def ingest(url: str, storage: LocalStorage | None = None) -> ProcessedDocument:
         for i,vec in enumerate(embed_data):
             chunker.add_vector(chunks[i], vec, model_name)
     store.save_chunks(chunks)
+
+    for model in model_collection.get_embedder():
+        pinecone_store.setup(model)
+    pinecone_store.upsert(chunks)
     return processed_doc
